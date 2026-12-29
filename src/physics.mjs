@@ -1,0 +1,11 @@
+// Browser adapter; Rapier is loaded explicitly by the caller.
+export class PhysicsAdapter {
+ constructor(R,objects){this.R=R;this.world=new R.World({x:0,y:-9.81,z:0});this.bodies=new Map();this.accumulator=0;this.world.createCollider(R.ColliderDesc.cuboid(50,.1,150).setTranslation(0,-.1,-70));for(const o of objects)this.add(o)}
+ add(o){const R=this.R;const [x,y,z]=o.position;const d=(o.movable?R.RigidBodyDesc.dynamic():R.RigidBodyDesc.fixed()).setTranslation(x,y,z);const b=this.world.createRigidBody(d);const [w,h,l]=o.size||[.25,.25,.25];const c=this.world.createCollider(R.ColliderDesc.cuboid(w/2,h/2,l/2).setDensity(o.density||600).setFriction(.65).setRestitution(.12),b);b.setEnabled(o.visible!==false);this.bodies.set(o.id,{b,c,movable:o.movable,held:false});}
+ step(dt){this.accumulator+=Math.min(.1,Math.max(0,dt));while(this.accumulator>=1/60){this.world.timestep=1/60;this.world.step();this.accumulator-=1/60}}
+ hold(id,position){const e=this.bodies.get(id);if(!e?.movable)return false;if(!e.held){e.b.setBodyType(this.R.RigidBodyType.KinematicPositionBased,true);e.held=true}e.b.setNextKinematicTranslation({x:position[0],y:position[1],z:position[2]});return true}
+ release(id){const e=this.bodies.get(id);if(!e?.held)return;e.held=false;e.b.setBodyType(this.R.RigidBodyType.Dynamic,true)}
+ visible(id,value){const e=this.bodies.get(id);if(e&&e.b.isEnabled()!==value)e.b.setEnabled(value)}
+ pose(id){const e=this.bodies.get(id);if(!e)return null;const p=e.b.translation(),q=e.b.rotation();return {position:[p.x,p.y,p.z],rotation:[q.x,q.y,q.z,q.w]}}
+ dispose(){this.world.free();this.bodies.clear()}
+}
