@@ -96,7 +96,8 @@ async function boot(){
   cam.updateMatrixWorld(true);ray.setFromCamera(center,cam);
   return ray.intersectObjects(Object.values(meshes).filter(m=>m.visible&&!Object.values(game.sim.held).includes(m.userData.id)),false).find(h=>h.distance<=2.5)?.object;
  }
- function interact(){if(!running||!game.live())return;const m=hit();if(m){$('msg').textContent=game.interact(m.userData.id).message;sync()}}
+ function finish(){const escaped=game.sim.state==='escaped';$('intro').textContent=escaped?'Évasion réussie. Protocole terminé.':'Temps écoulé. Une nouvelle tentative est disponible.';$('time').textContent=escaped?'Évasion':'Échec';pause()}
+ function interact(){if(!running||!game.live())return;const m=hit();if(m){$('msg').textContent=game.interact(m.userData.id).message;sync();if(!game.live())finish()}}
  function grab(){if(!running||!game.live())return;if(game.sim.held[hand]){game.release(hand);$('msg').textContent='Objet relâché.'}else{const m=hit();if(m)$('msg').textContent=game.grab(hand,m.userData.id,cam.position.toArray()).message}sync()}
  function look(dx,dy){yaw-=dx*.002;pitch=Math.max(-1.3,Math.min(1.3,pitch-dy*.002));cam.rotation.set(pitch,yaw,0)}
  renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
@@ -122,10 +123,7 @@ async function boot(){
    train.position.z=-120+120*p;
    for(const w of wheels)w.rotateY(-120*dt/(railway.duration*.48));
    $('time').textContent=Math.ceil(Math.max(0,railway.duration-game.sim.elapsed))+' s';
-   if(!game.live()){
-    const escaped=game.sim.state==='escaped';$('intro').textContent=escaped?'Évasion réussie. Protocole terminé.':'Temps écoulé. Une nouvelle tentative est disponible.';
-    $('time').textContent=escaped?'Évasion':'Échec';pause();
-   }
+   if(!game.live())finish();
   }
   const h=running?hit():null;$('aim').textContent=h?'[ E ]':'+';$('target').textContent=h?labels[h.userData.id]:'';
   renderer.render(scene,cam);requestAnimationFrame(frame);
