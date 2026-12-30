@@ -6,6 +6,7 @@ export class PhysicsAdapter {
  hold(id,position){const e=this.bodies.get(id);if(!e?.movable||!e.b.isEnabled()||position.length!==3||!position.every(Number.isFinite))return false;e.held=true;e.target=[...position];return true}
  release(id){const e=this.bodies.get(id);if(!e?.held)return;e.held=false;e.target=null}
  visible(id,value){const e=this.bodies.get(id);if(e&&e.b.isEnabled()!==value)e.b.setEnabled(value)}
+ unlock(id){const e=this.bodies.get(id);if(!e||!e.b.isEnabled())return false;e.b.setBodyType(this.R.RigidBodyType.Dynamic,true);e.movable=true;e.b.enableCcd(true);return true}
  pose(id){const e=this.bodies.get(id);if(!e)return null;const p=e.b.translation(),q=e.b.rotation();return {position:[p.x,p.y,p.z],rotation:[q.x,q.y,q.z,q.w]}}
  dispose(){this.world.free();this.bodies.clear()}
 }
