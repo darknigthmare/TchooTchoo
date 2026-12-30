@@ -1,1 +1,23 @@
-export const railway={id:'railway-001',duration:90,objects:[{id:'crate',position:[-.8,.3,1.5],visible:true,movable:false},{id:'tool',position:[-.8,.5,1.5],visible:false,movable:true},{id:'board',position:[-.6,.4,1.8],visible:true,movable:true},{id:'module',position:[-.6,.2,1.8],visible:false,movable:false},{id:'beacon',position:[.8,.4,1.5],visible:true,movable:false}],actions:[{id:'inspect',requires:[],reveals:['tool']},{id:'collect',requires:['inspect']},{id:'detach',requires:['collect']},{id:'lift',requires:['detach'],hides:['board'],reveals:['module']},{id:'align',requires:['lift']},{id:'release',requires:['align'],exit:true},{id:'beacon',requires:[]},{id:'pattern',requires:['beacon']},{id:'rescue',requires:['pattern'],exit:true}]};
+export const railway={
+ id:'railway-001',duration:90,
+ objects:[
+  {id:'crate',position:[-1,.30,1.35],size:[.55,.45,.45],visible:true,movable:false},
+  {id:'tool',position:[-1,.61,1.35],size:[.12,.12,.30],visible:false,movable:true,density:2300},
+  {id:'board',position:[-.60,.40,1.80],size:[.85,.12,.35],visible:true,movable:false,density:580},
+  {id:'fastener-a',position:[-.88,.52,1.80],size:[.10,.10,.10],visible:true,movable:false,density:1800},
+  {id:'fastener-b',position:[-.32,.52,1.80],size:[.10,.10,.10],visible:true,movable:false,density:1800},
+  {id:'module',position:[-.60,.18,1.80],size:[.30,.25,.30],visible:false,movable:false},
+  {id:'beacon',position:[.80,.40,1.50],size:[.40,.40,.40],visible:true,movable:false}
+ ],
+ actions:[
+  {id:'inspect',requires:[],reveals:['tool']},
+  {id:'collect',requires:['inspect']},
+  {id:'detach',requires:['collect']},
+  {id:'lift',requires:['detach'],reveals:['module']},
+  {id:'align',requires:['lift']},
+  {id:'release',requires:['align'],exit:true},
+  {id:'beacon',requires:[]},
+  {id:'pattern',requires:['beacon']},
+  {id:'rescue',requires:['pattern'],exit:true}
+ ]
+};
